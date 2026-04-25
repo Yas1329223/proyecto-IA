@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SupportFlow — Centro de Atención</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ===== TOAST CONTAINER ===== -->
+  <div id="toast-container"></div>
+
+  <!-- ===== MODAL HISTORIAL ===== -->
+  <div id="history-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="card-header" style="margin-bottom:0">
+          <span class="card-icon">🗂️</span>
+          <h2>Historial de solicitudes</h2>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-clear" onclick="clearHistory()">Borrar todo</button>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon">✦</span>
+        <span class="brand-name">Support<strong>Flow</strong></span>
+      </div>
+      <nav class="header-nav">
+        <a href="#nuevo-ticket">Nuevo Ticket</a>
+        <a href="#historial" id="nav-historial">Historial</a>
+        <a href="#metricas" id="nav-metrics">Estadísticas</a>
+        <span class="counter-badge" id="counter-badge" style="display:none">
+          <span id="counter-num">0</span> tickets
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero-deco hero-deco--left"></div>
+    <div class="hero-deco hero-deco--right"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Centro de atención al cliente</p>
+      <h1>¿En qué podemos<br/>ayudarte hoy?</h1>
+      <p class="hero-sub">Describe tu situación y te dirigiremos al equipo<br/>indicado de forma inmediata.</p>
+    </div>
+  </section>
+
+  <!-- ===== MAIN ===== -->
+  <main class="container">
+
+    <!-- FORMULARIO -->
+    <section id="nuevo-ticket" class="card form-card">
+      <div class="card-header">
+        <span class="card-icon">📋</span>
+        <h2>Crear solicitud</h2>
+      </div>
+
+      <div class="form-group">
+        <label for="subject">Asunto <span class="hint">— opcional</span></label>
+        <input id="subject" type="text" placeholder="Ej: No puedo acceder a mi cuenta…" />
+      </div>
+
+      <div class="form-group">
+        <label for="description">¿Qué está pasando? <span class="required">*</span></label>
+        <textarea id="description" rows="5"
+          placeholder="Cuéntanos con detalle tu problema o consulta. Mientras más información nos des, mejor podemos ayudarte."></textarea>
+      </div>
+
+      <button id="btn-classify" class="btn-primary" onclick="classify()">
+        <span id="btn-text">Enviar solicitud</span>
+        <span id="btn-loading" style="display:none">Analizando…</span>
+      </button>
+    </section>
+
+    <!-- RESULTADO -->
+    <section id="result-section" class="card result-card" style="display:none">
+      <div class="card-header">
+        <span class="card-icon">✅</span>
+        <h2>Solicitud registrada</h2>
+      </div>
+
+      <div class="ticket-header">
+        <div class="ticket-id-box">
+          <span class="ticket-label">Número de ticket</span>
+          <span id="ticket-id" class="ticket-id-value" title="Clic para copiar" onclick="copyTicketId()"></span>
+        </div>
+        <div class="category-badge" id="category-badge">
+          <span id="category-icon"></span>
+          <span id="category-name"></span>
+        </div>
+      </div>
+
+      <!-- TIMELINE -->
+      <div class="timeline" id="timeline">
+        <div class="tl-step" id="tl-1">
+          <div class="tl-dot"></div>
+          <div class="tl-line"></div>
+          <span class="tl-label">Recibida</span>
+        </div>
+        <div class="tl-step" id="tl-2">
+          <div class="tl-dot"></div>
+          <div class="tl-line"></div>
+          <span class="tl-label">Analizada</span>
+        </div>
+        <div class="tl-step" id="tl-3">
+          <div class="tl-dot"></div>
+          <div class="tl-line"></div>
+          <span class="tl-label">Asignada</span>
+        </div>
+        <div class="tl-step tl-last" id="tl-4">
+          <div class="tl-dot tl-dot--pending"></div>
+          <span class="tl-label">En proceso</span>
+        </div>
+      </div>
+
+      <div class="ticket-details">
+        <div class="detail-row">
+          <span class="detail-label">Asunto</span>
+          <span id="result-subject" class="detail-value"></span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Descripción</span>
+          <span id="result-description" class="detail-value"></span>
+        </div>
+      </div>
+
+      <div class="confidence-section">
+        <h3>Probabilidad por categoría</h3>
+        <div id="confidence-bars"></div>
+      </div>
+
+      <button class="btn-secondary" onclick="resetForm()">+ Crear otra solicitud</button>
+    </section>
+
+    <!-- ESTADÍSTICAS -->
+    <section id="metricas" class="card metrics-card" style="display:none">
+      <div class="card-header">
+        <span class="card-icon">📊</span>
+        <h2>Estadísticas del sistema</h2>
+      </div>
+      <div id="metrics-content">Cargando estadísticas…</div>
+    </section>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <p>SupportFlow · Sistema inteligente de atención al cliente &nbsp;·&nbsp; Universidad Rafael Landívar 2026</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

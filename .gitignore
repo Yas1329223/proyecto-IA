@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Entorno virtual
+venv/
+env/
+.venv/
+ENV/
+
+# Dataset (archivo grande, no se sube)
+data/*.csv
+
+# Modelo entrenado (se regenera con train.py)
+model/*.pkl
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# NLTK data (se descarga automáticamente)
+nltk_data/
+
+# Logs
+*.log
